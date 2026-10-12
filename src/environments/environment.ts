@@ -6,7 +6,10 @@ import { EnvironmentModel } from './environment-model';
 
 export const environment: EnvironmentModel = {
   production: false,
-  apiUrl: '/assets/data' // 'http://localhost:3000'
+  apiUrl: '/assets/data', // 'http://localhost:3000'
+  // Add your OpenAI API key here. It is sent directly from the browser to OpenAI.
+  openAiApiKey: '',
+  openAiModel: 'gpt-4o-mini'
 };
 
 /*

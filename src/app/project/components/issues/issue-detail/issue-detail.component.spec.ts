@@ -10,10 +10,14 @@ describe('IssueDetailComponent', () => {
   const nzModalService: any = {
     create: vi.fn()
   };
+  const aiService: any = {};
+  const projectService: any = {};
   beforeEach(() => {
     component = new IssueDetailComponent(
       projectQuery,
-      nzModalService
+      nzModalService,
+      aiService,
+      projectService
     );
     component.issue = {
       id: '',

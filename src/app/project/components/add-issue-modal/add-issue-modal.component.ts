@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { IssueType, JIssue, IssueStatus, IssuePriority } from '@trungk18/interface/issue';
 import { quillConfiguration } from '@trungk18/project/config/editor';
 import { NzModalRef } from 'ng-zorro-antd/modal';
+import { AiService } from '@trungk18/core/services/ai.service';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
 import { IssueUtil } from '@trungk18/project/utils/issue';
 import { ProjectQuery } from '@trungk18/project/state/project/project.query';
@@ -33,6 +34,10 @@ export class AddIssueModalComponent implements OnInit {
   assignees$: Observable<JUser[]>;
   issueForm: UntypedFormGroup;
   editorOptions = quillConfiguration;
+  aiPromptControl = new UntypedFormControl('');
+  users: JUser[] = [];
+  isGenerating = false;
+  aiError = '';
 
   get f() {
     return this.issueForm?.controls;
@@ -42,7 +47,8 @@ export class AddIssueModalComponent implements OnInit {
     private _fb: UntypedFormBuilder,
     private _modalRef: NzModalRef,
     private _projectService: ProjectService,
-    private _projectQuery: ProjectQuery) {}
+    private _projectQuery: ProjectQuery,
+    private _aiService: AiService) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -57,6 +63,34 @@ export class AddIssueModalComponent implements OnInit {
     );
 
     this.assignees$ = this._projectQuery.users$;
+    this._projectQuery.users$.pipe(untilDestroyed(this)).subscribe((users) => {
+      this.users = users;
+    });
+  }
+
+  generateWithAI() {
+    const prompt = (this.aiPromptControl.value ?? '').trim();
+    if (!prompt || this.isGenerating) {
+      return;
+    }
+    this.isGenerating = true;
+    this.aiError = '';
+    this._aiService.generateIssueDraft(prompt, this.users).subscribe({
+      next: (draft) => {
+        this.issueForm.patchValue({
+          title: draft.title,
+          description: draft.description,
+          type: draft.type,
+          priority: draft.priority,
+          userIds: draft.assigneeIds
+        });
+        this.isGenerating = false;
+      },
+      error: (error: Error) => {
+        this.isGenerating = false;
+        this.aiError = error.message;
+      }
+    });
   }
 
   initForm() {

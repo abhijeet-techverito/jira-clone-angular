@@ -16,13 +16,15 @@ describe('AddIssueModalComponent', () => {
     updateIssue: vi.fn()
   };
   const projectQuery: any = {};
+  const aiService: any = {};
 
   beforeEach(() => {
     component = new AddIssueModalComponent(
       formBuilder,
       nzModalRef,
       projectService,
-      projectQuery
+      projectQuery,
+      aiService
     );
   });
 

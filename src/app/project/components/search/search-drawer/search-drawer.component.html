@@ -8,6 +8,25 @@
 </div>
 
 @if (hasSearchTermInput) {
+  <div class="mb-4">
+    <j-button className="btn-primary"
+      [isWorking]="isAsking"
+      [disabled]="isAsking"
+      (click)="askAi()">
+      Ask AI
+    </j-button>
+  </div>
+  @if (isAsking || aiAnswer || aiError) {
+    <div class="mb-6 rounded bg-backgroundLightest p-3 text-15 text-textDark">
+      @if (isAsking) {
+        <span>Thinking...</span>
+      } @else if (aiError) {
+        <span class="text-red-500">{{ aiError }}</span>
+      } @else {
+        <span class="whitespace-pre-line">{{ aiAnswer }}</span>
+      }
+    </div>
+  }
   @if (results$ | async; as results) {
     @if (results?.length) {
       <div class="section-title">Issues Result</div>

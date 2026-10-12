@@ -2,9 +2,11 @@ import { Component, Input, OnInit, HostListener, ElementRef, ViewChild } from '@
 import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { JComment } from '@trungk18/interface/comment';
+import { JIssue } from '@trungk18/interface/issue';
 import { JUser } from '@trungk18/interface/user';
 import { AuthQuery } from '@trungk18/project/auth/auth.query';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
+import { AiService } from '@trungk18/core/services/ai.service';
 import { ButtonComponent } from '../../../../jira-control/button/button.component';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { DatePipe } from '@angular/common';
@@ -19,16 +21,19 @@ import { AvatarComponent } from '../../../../jira-control/avatar/avatar.componen
 @UntilDestroy()
 export class IssueCommentComponent implements OnInit {
   @Input() issueId: string;
+  @Input() issue: JIssue;
   @Input() comment: JComment;
   @Input() createMode: boolean;
   @ViewChild('commentBoxRef') commentBoxRef: ElementRef;
   commentControl: UntypedFormControl;
   user: JUser;
   isEditing: boolean;
+  isSuggesting = false;
 
   constructor(
     private _authQuery: AuthQuery,
-    private projectService: ProjectService
+    private projectService: ProjectService,
+    private _aiService: AiService
   ) {}
 
   @HostListener('window:keyup', ['$event'])
@@ -54,6 +59,23 @@ export class IssueCommentComponent implements OnInit {
 
   setCommentEdit(mode: boolean) {
     this.isEditing = mode;
+  }
+
+  suggestComment() {
+    if (!this.issue || this.isSuggesting) {
+      return;
+    }
+    this.isSuggesting = true;
+    this._aiService.suggestComment(this.issue).subscribe({
+      next: (suggestion) => {
+        this.commentControl.patchValue(suggestion);
+        this.isSuggesting = false;
+        this.setCommentEdit(true);
+      },
+      error: () => {
+        this.isSuggesting = false;
+      }
+    });
   }
 
   addComment() {

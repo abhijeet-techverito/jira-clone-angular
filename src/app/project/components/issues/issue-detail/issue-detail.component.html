@@ -11,6 +11,18 @@
           Give Feedback
         </j-button>
       </a>
+      <j-button className="btn-empty"
+        [isWorking]="isSummarizing"
+        [disabled]="isSummarizing"
+        (click)="summarizeWithAI()">
+        AI summary
+      </j-button>
+      <j-button className="btn-empty"
+        [isWorking]="isSuggesting"
+        [disabled]="isSuggesting"
+        (click)="suggestFieldsWithAI()">
+        AI suggest
+      </j-button>
       <j-button icon="trash"
         [className]="'btn-empty'"
         (click)="openDeleteIssueModal()">
@@ -37,6 +49,18 @@
         <issue-title [issue]="issue"></issue-title>
         <div class="pt-4 pb-2 text-15 font-medium">Description</div>
         <issue-description [issue]="issue"></issue-description>
+        @if (isSummarizing || aiSummary || aiError) {
+          <div class="pt-4 pb-2 text-15 font-medium">AI Summary</div>
+          <div class="rounded bg-backgroundLightest p-3 text-15 text-textDark">
+            @if (isSummarizing) {
+              <span>Summarizing...</span>
+            } @else if (aiError) {
+              <span class="text-red-500">{{ aiError }}</span>
+            } @else {
+              <span>{{ aiSummary }}</span>
+            }
+          </div>
+        }
         <div class="pt-4 pb-2 text-15 font-medium">Comments</div>
         <issue-comments [issue]="issue"></issue-comments>
       </div>

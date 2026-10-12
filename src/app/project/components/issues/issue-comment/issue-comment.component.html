@@ -42,6 +42,12 @@
                 (click)="cancelAddComment()">
                 Cancel
               </j-button>
+              <j-button [className]="'btn btn-empty'"
+                [isWorking]="isSuggesting"
+                [disabled]="isSuggesting"
+                (click)="suggestComment()">
+                AI suggest
+              </j-button>
             </div>
           }
         </div>
