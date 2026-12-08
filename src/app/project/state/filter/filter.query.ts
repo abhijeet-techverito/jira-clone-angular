@@ -12,6 +12,7 @@ export class FilterQuery extends Query<FilterState> {
   userIds$ = this.select('userIds');
   onlyMyIssue$ = this.select('onlyMyIssue');
   ignoreResolve$ = this.select('ignoreResolved');
+  groupBy$ = this.select('groupBy');
 
   constructor(protected store: FilterStore) {
     super(store);

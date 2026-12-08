@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FilterStore, createInitialFilterState } from './filter.store';
+import { FilterStore, GroupBy, createInitialFilterState } from './filter.store';
 
 @Injectable({
   providedIn: 'root'
@@ -43,6 +43,12 @@ export class FilterService {
         ...state,
         ignoreResolved
       };
+    });
+  }
+
+  updateGroupBy(groupBy: GroupBy) {
+    this.store.update({
+      groupBy
     });
   }
 

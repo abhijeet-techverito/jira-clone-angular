@@ -34,6 +34,18 @@
     className="btn-empty">
     Ignore Resolved
   </j-button>
+  <div class="ml-5 flex items-center">
+    <span class="mr-2 text-13 text-textMedium">Group by</span>
+    <nz-select
+      style="width: 130px"
+      [ngModel]="filterQuery.groupBy$ | async"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="groupByChanged($event)">
+      @for (option of groupOptions; track option.value) {
+        <nz-option [nzValue]="option.value">{{ option.label }}</nz-option>
+      }
+    </nz-select>
+  </div>
   @if (filterQuery.any$ | async) {
     <div class="ml-3 flex items-center"
       >

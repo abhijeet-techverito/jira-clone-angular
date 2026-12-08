@@ -1,4 +1,5 @@
 
+import { Observable } from 'rxjs';
 import { JComment } from './comment';
 
 export enum IssueType {
@@ -54,5 +55,13 @@ export interface JIssue {
   userIds: string[];
   comments: JComment[];
   projectId: string;
+}
+
+export const UNASSIGNED_GROUP_KEY = '__unassigned__';
+
+export interface IssueGroup {
+  key: string;
+  label: string;
+  issues$: Observable<JIssue[]>;
 }
 

@@ -1,6 +1,6 @@
 .board-dnd-list {
-  @apply mr-2 flex flex-col  rounded-sm bg-backgroundLightest flex-shrink-0;
-  width: calc(100% / 4 - 8px);
+  @apply mr-2 flex flex-col rounded-sm bg-backgroundLightest;
+  flex: 1 1 0;
   min-height: 400px;
-  min-width: 200px;  
+  min-width: 220px;
 }

@@ -1,9 +1,16 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
-import { IssueStatus, IssueStatusDisplay, JIssue } from '@trungk18/interface/issue';
-import { FilterState } from '@trungk18/project/state/filter/filter.store';
+import {
+  IssueGroup,
+  IssuePriority,
+  IssueStatus,
+  IssueType,
+  JIssue,
+  UNASSIGNED_GROUP_KEY
+} from '@trungk18/interface/issue';
+import { FilterState, GroupBy } from '@trungk18/project/state/filter/filter.store';
 import { ProjectService } from '@trungk18/project/state/project/project.service';
-import { Observable, combineLatest } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { untilDestroyed, UntilDestroy } from '@ngneat/until-destroy';
 import { FilterQuery } from '@trungk18/project/state/filter/filter.query';
 import * as dateFns from 'date-fns';
@@ -21,12 +28,10 @@ import { IssueCardComponent } from '../../issues/issue-card/issue-card.component
 })
 @UntilDestroy()
 export class BoardDndListComponent implements OnInit {
-  @Input() status: IssueStatus;
+  @Input() group: IssueGroup;
+  @Input() groupBy: GroupBy;
   @Input() currentUserId: string;
-  @Input() issues$: Observable<JIssue[]>;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
-  IssueStatusDisplay = IssueStatusDisplay;
   issues: JIssue[] = [];
 
   get issuesCount(): number {
@@ -36,7 +41,7 @@ export class BoardDndListComponent implements OnInit {
   constructor(private _projectService: ProjectService, private _filterQuery: FilterQuery) {}
 
   ngOnInit(): void {
-    combineLatest([this.issues$, this._filterQuery.all$])
+    combineLatest([this.group.issues$, this._filterQuery.all$])
       .pipe(untilDestroyed(this))
       .subscribe(([issues, filter]) => {
         this.issues = this.filterIssues(issues, filter);
@@ -57,7 +62,7 @@ export class BoardDndListComponent implements OnInit {
         event.currentIndex
       );
       this.updateListPosition(newIssues);
-      newIssue.status = event.container.id as IssueStatus;
+      this.applyGrouping(newIssue, event.container.id);
       this._projectService.updateIssue(newIssue);
     }
   }
@@ -85,6 +90,24 @@ export class BoardDndListComponent implements OnInit {
     const now = new Date();
     const inputDate = new Date(date);
     return dateFns.isAfter(inputDate, dateFns.subDays(now, 3));
+  }
+
+  private applyGrouping(issue: JIssue, groupKey: string) {
+    switch (this.groupBy) {
+      case GroupBy.PRIORITY:
+        issue.priority = groupKey as IssuePriority;
+        break;
+      case GroupBy.TYPE:
+        issue.type = groupKey as IssueType;
+        break;
+      case GroupBy.ASSIGNEE:
+        issue.userIds = groupKey === UNASSIGNED_GROUP_KEY ? [] : [groupKey];
+        break;
+      case GroupBy.STATUS:
+      default:
+        issue.status = groupKey as IssueStatus;
+        break;
+    }
   }
 
   private updateListPosition(newList: JIssue[]) {

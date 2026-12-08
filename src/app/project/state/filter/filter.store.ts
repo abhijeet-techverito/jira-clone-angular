@@ -1,11 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Store, StoreConfig } from '@datorama/akita';
 
+export enum GroupBy {
+  STATUS = 'status',
+  PRIORITY = 'priority',
+  TYPE = 'type',
+  ASSIGNEE = 'assignee'
+}
+
 export interface FilterState {
   searchTerm: string;
   userIds: string[];
   onlyMyIssue: boolean;
   ignoreResolved: boolean;
+  groupBy: GroupBy;
 }
 
 export function createInitialFilterState(): FilterState {
@@ -13,7 +21,8 @@ export function createInitialFilterState(): FilterState {
     searchTerm: '',
     userIds: [],
     onlyMyIssue: false,
-    ignoreResolved: false
+    ignoreResolved: false,
+    groupBy: GroupBy.STATUS
   };
 }
 

@@ -1,12 +1,12 @@
 <div class="status-list">
   <div class="px-3 pb-4 pt-3 uppercase text-textMedium text-13 truncate">
-    {{ IssueStatusDisplay[status] }}
+    {{ group.label }}
     <span class="lowercase text-13">{{ issuesCount }}</span>
   </div>
   <div class="h-full pl-2"
     cdkDropList
     [cdkDropListData]="issues"
-    [id]="status"
+    [id]="group.key"
     (cdkDropListDropped)="drop($event)">
     @for (issue of issues; track issue) {
       <issue-card
