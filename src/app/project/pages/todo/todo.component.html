@@ -1,0 +1,53 @@
+<div class="flex flex-col w-full h-full py-8 pl-8 pr-6">
+    <breadcrumbs [items]="breadcrumbs"></breadcrumbs>
+    <header class="flex justify-between items-center mt-3 text-textDarkest">
+        <div class="text-2xl font-medium">Todo</div>
+        <div class="text-textMedium text-15">
+            {{ remaining$ | async }} remaining
+        </div>
+    </header>
+
+    <div class="todo-form flex items-center mt-4">
+        <input class="form-input mr-2"
+               placeholder="What needs to be done?"
+               [formControl]="titleControl"
+               (keyup.enter)="addTodo()" />
+        <j-button className="btn-primary"
+                  [disabled]="titleControl.invalid"
+                  (click)="addTodo()">
+            Add
+        </j-button>
+    </div>
+
+    <div class="todo-list mt-6">
+        @if (todos$ | async; as todos) {
+            @if (todos.length === 0) {
+                <div class="text-textMedium">No todos yet. Add one above.</div>
+            } @else {
+                @for (todo of todos; track todo.id) {
+                    <div class="todo-item flex items-center py-2">
+                        <input type="checkbox"
+                               class="mr-3"
+                               [checked]="todo.completed"
+                               (change)="toggleTodo(todo.id)" />
+                        <span class="flex-1 text-15"
+                              [class.line-through]="todo.completed"
+                              [class.text-textMedium]="todo.completed">
+                            {{ todo.title }}
+                        </span>
+                        <j-button className="btn-empty"
+                                  icon="times"
+                                  (click)="removeTodo(todo.id)">
+                        </j-button>
+                    </div>
+                }
+                <div class="mt-4">
+                    <j-button className="btn-empty"
+                              (click)="clearCompleted()">
+                        Clear completed
+                    </j-button>
+                </div>
+            }
+        }
+    </div>
+</div>
